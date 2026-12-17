@@ -33,25 +33,34 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top
 #settings label{display:block;min-width:0}
 #voice,#settings input{display:block;box-sizing:border-box;margin:0;width:100%}
 #settings input{min-height:32px;padding:0;accent-color:var(--accent)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+header p.sub{margin:0}
+main{padding-bottom:150px}
+footer{padding-top:8px}
+.row{margin:0 auto}
+#play{min-width:96px}
+#page{box-sizing:border-box;width:72px;height:46px}
+#settings{position:absolute;box-sizing:border-box;bottom:calc(100% + 8px);right:max(12px,calc(50% - 340px));width:min(360px,calc(100% - 24px));margin:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0004;max-height:60vh}
+#text{font-size:1.25rem;min-height:40vh}
+@media (max-width:460px){footer .row{flex-wrap:nowrap;gap:6px}footer .row button{padding:10px 12px}#play{min-width:72px}#page{width:56px;padding:8px}#total{white-space:nowrap}#settings .row{gap:8px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>PageByPage</h1>
-  <p class="sub">Your PDF, read aloud. The file stays on this device.</p>
-  <label class="file">Open a PDF<input type="file" id="file" accept="application/pdf,.pdf"></label>
+  <header>
+    <div><h1>PageByPage</h1><p class="sub">Your PDF, read aloud. The file stays on this device.</p></div>
+    <label class="file">Open a PDF<input type="file" id="file" accept="application/pdf,.pdf"></label>
+  </header>
   <div id="status" role="status">Showing a short sample. Press Play to try the voice.</div>
   <div id="text"></div>
 </main>
 <footer>
   <div class="row">
-    <button id="prev" aria-label="Previous page">◀ Page</button>
+    <button id="prev" aria-label="Previous page">◀</button>
     <button id="play" class="primary">Play</button>
-    <button id="next" aria-label="Next page">Page ▶</button>
-  </div>
-  <div class="row">
+    <button id="next" aria-label="Next page">▶</button>
     <input id="page" type="number" min="1" value="1" aria-label="Go to page"><span id="total">of 1</span>
-    <button id="toggle" aria-expanded="false" aria-controls="settings">Voice settings</button>
+    <button id="toggle" aria-expanded="false" aria-controls="settings">Voice</button>
   </div>
   <div id="settings" hidden>
     <label>Voice<select id="voice"></select></label>
@@ -302,6 +311,12 @@ $("voice").onchange = () => { store.set("voice", $("voice").value); if (playing)
 if (synth) { voices(); synth.onvoiceschanged = voices; window.addEventListener("pagehide", () => synth.cancel()); }
 render();
 lastBook().then(file => { if (file && !doc && !load) open(file); });
+const closeSettings = () => {
+  $("settings").hidden = true;
+  $("toggle").setAttribute("aria-expanded", "false");
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSettings(); });
+document.addEventListener("click", e => { if (!e.target.closest("footer")) closeSettings(); });
 </script>
 </body>
 </html>
